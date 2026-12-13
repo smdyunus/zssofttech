@@ -8,7 +8,6 @@ import {
   GraduationCap,
   Loader2,
   Upload,
-  UserPlus,
 } from 'lucide-react';
 import { SuccessCheckmark } from '@/components/SuccessCheckmark';
 import { instituteInfo } from '@/lib/data/institute';
@@ -262,20 +261,15 @@ export default function RegisterPageClient() {
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-orange-300/90">
               Register now
             </p>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                  Student registration
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Share your academic details with {instituteInfo.name}. Our
-                  team will review your profile and guide you on courses,
-                  internships, and career support.
-                </p>
-              </div>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-primary shadow-md shadow-orange-500/20">
-                <UserPlus className="h-6 w-6 text-white" />
-              </div>
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                Student registration
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                Share your academic details with {instituteInfo.name}. Our team
+                will review your profile and guide you on courses, internships,
+                and career support.
+              </p>
             </div>
           </div>
 
@@ -803,10 +797,7 @@ export default function RegisterPageClient() {
                         Submitting...
                       </>
                     ) : (
-                      <>
-                        Submit registration
-                        <UserPlus className="h-4 w-4" />
-                      </>
+                      'Submit registration'
                     )}
                   </button>
                 </div>
