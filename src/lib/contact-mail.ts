@@ -38,6 +38,16 @@ export type ContactPayload = {
   message: string;
 };
 
+export type ContactMailAttachment = {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+};
+
+export type ContactMailOptions = {
+  attachments?: ContactMailAttachment[];
+};
+
 /** Avoid `.env` mistakes like CONTACT_SMTP_PASS="xxxx" keeping literal quotes in the value. */
 function stripSurroundingQuotes(raw: string | undefined): string {
   const t = (raw ?? '').trim();
@@ -80,7 +90,10 @@ export function isSmtpConfigured(): boolean {
   return Boolean(smtpUserFromEnv() && pass && !isPlaceholderSmtpPassword(pass));
 }
 
-export async function sendContactEnquiryEmail(payload: ContactPayload): Promise<void> {
+export async function sendContactEnquiryEmail(
+  payload: ContactPayload,
+  options?: ContactMailOptions
+): Promise<void> {
   const user = smtpUserFromEnv();
   const pass = smtpPasswordFromEnv();
   if (!user || !pass || isPlaceholderSmtpPassword(pass)) {
@@ -108,12 +121,17 @@ export async function sendContactEnquiryEmail(payload: ContactPayload): Promise<
   const courseTitle = courseLabelFromSlug(payload.courseSlug);
   const subjectPrefix = getContactEnquirySubjectPrefix();
   const subject = `${subjectPrefix} - ${courseTitle}`;
+  const attachments = options?.attachments ?? [];
 
   const safeName = escapeHtml(payload.name);
   const safePhone = escapeHtml(payload.phone);
   const safeEmail = escapeHtml(payload.email || '-');
   const safeCourse = escapeHtml(courseTitle);
   const safeMessage = escapeHtml(payload.message || '-').replace(/\n/g, '<br/>');
+  const attachmentNote =
+    attachments.length > 0
+      ? `\nAttachments: ${attachments.map((a) => a.filename).join(', ')}`
+      : '';
 
   const text = [
     subjectPrefix,
@@ -125,7 +143,10 @@ export async function sendContactEnquiryEmail(payload: ContactPayload): Promise<
     '',
     'Message:',
     payload.message || '-',
-  ].join('\n');
+    attachmentNote,
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const html = `
 <!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#111">
@@ -138,6 +159,13 @@ export async function sendContactEnquiryEmail(payload: ContactPayload): Promise<
   </table>
   <p style="margin:16px 0 4px;color:#666;font-size:13px">Message</p>
   <div style="border-left:3px solid #3b82f6;padding:8px 12px;background:#f8fafc">${safeMessage}</div>
+  ${
+    attachments.length > 0
+      ? `<p style="margin:16px 0 0;font-size:13px;color:#666">Attached: ${attachments
+          .map((a) => escapeHtml(a.filename))
+          .join(', ')}</p>`
+      : ''
+  }
 </body></html>`;
 
   const { default: nodemailer } = await import('nodemailer');
@@ -155,6 +183,11 @@ export async function sendContactEnquiryEmail(payload: ContactPayload): Promise<
     subject,
     text,
     html,
+    attachments: attachments.map((a) => ({
+      filename: a.filename,
+      content: a.content,
+      contentType: a.contentType,
+    })),
   });
 }
 
@@ -173,36 +206,69 @@ function getFormSubmitInbox(): string {
  * Set CONTACT_FORMSUBMIT_EMAIL or NEXT_PUBLIC_FORMSUBMIT_EMAIL (see contact-defaults.ts).
  */
 export async function sendContactViaFormSubmit(
-  payload: ContactPayload
+  payload: ContactPayload,
+  options?: ContactMailOptions
 ): Promise<void> {
   const inbox = getFormSubmitInbox();
   const courseTitle = courseLabelFromSlug(payload.courseSlug);
   const subjectPrefix = getContactEnquirySubjectPrefix();
   const url = `https://formsubmit.co/ajax/${encodeURIComponent(inbox)}`;
-
-  const body: Record<string, string> = {
-    name: payload.name,
-    phone: payload.phone,
-    email: payload.email || '-',
-    course: courseTitle,
-    message: payload.message || '-',
-    _subject: `${subjectPrefix} - ${courseTitle}`,
-    _captcha: 'false',
-  };
+  const attachments = options?.attachments ?? [];
   const em = payload.email.trim();
-  if (em) {
-    body._replyto = em;
-    body._cc = em;
-  }
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
+  let res: Response;
+  if (attachments.length > 0) {
+    const form = new FormData();
+    form.append('name', payload.name);
+    form.append('phone', payload.phone);
+    form.append('email', payload.email || '-');
+    form.append('course', courseTitle);
+    form.append('message', payload.message || '-');
+    form.append('_subject', `${subjectPrefix} - ${courseTitle}`);
+    form.append('_captcha', 'false');
+    if (em) {
+      form.append('_replyto', em);
+      form.append('_cc', em);
+    }
+    for (const attachment of attachments) {
+      const bytes = new Uint8Array(attachment.content);
+      form.append(
+        'attachment',
+        new Blob([bytes], {
+          type: attachment.contentType || 'application/octet-stream',
+        }),
+        attachment.filename
+      );
+    }
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: form,
+    });
+  } else {
+    const body: Record<string, string> = {
+      name: payload.name,
+      phone: payload.phone,
+      email: payload.email || '-',
+      course: courseTitle,
+      message: payload.message || '-',
+      _subject: `${subjectPrefix} - ${courseTitle}`,
+      _captcha: 'false',
+    };
+    if (em) {
+      body._replyto = em;
+      body._cc = em;
+    }
+
+    res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  }
 
   const raw = await res.text();
   let parsed: { success?: string; message?: string } = {};

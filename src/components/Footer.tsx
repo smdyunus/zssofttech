@@ -22,6 +22,7 @@ const allQuickLinks = [
   { name: 'Internships', href: '/internships' },
   { name: 'About Us', href: '/about' },
   { name: 'Blog', href: '/blog' },
+  { name: 'Register Now', href: '/register' },
   { name: 'Contact Us', href: '/contact' },
 ];
 

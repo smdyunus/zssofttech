@@ -62,6 +62,7 @@ const allNavLinks: NavLinkItem[] = [
   { name: "Internships", href: "/internships" },
   { name: "Blogs", href: "/blog" },
   { name: "About Us", href: "/about" },
+  { name: "Register Now", href: "/register" },
   { name: "Contact Us", href: "/contact" },
 ];
 

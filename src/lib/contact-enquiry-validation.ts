@@ -5,6 +5,9 @@ import { courses } from '@/lib/data/courses';
 export const INTERNSHIP_ENQUIRY_SLUG = 'internships';
 export const INTERNSHIP_ENQUIRY_TITLE = 'Internship Program';
 
+export const STUDENT_REGISTRATION_SLUG = 'student-registration';
+export const STUDENT_REGISTRATION_TITLE = 'Student Registration';
+
 export const ENQUIRY_NAME_MAX = 120;
 export const ENQUIRY_MESSAGE_MAX = 4000;
 
@@ -80,6 +83,7 @@ export function isValidEnquiryCourseSlug(slug: string): boolean {
 export function enquiryCourseTitleFromSlug(slug: string): string {
   const t = slug.trim();
   if (t === INTERNSHIP_ENQUIRY_SLUG) return INTERNSHIP_ENQUIRY_TITLE;
+  if (t === STUDENT_REGISTRATION_SLUG) return STUDENT_REGISTRATION_TITLE;
   return courses.find((c) => c.slug === t)?.title ?? slug;
 }
 

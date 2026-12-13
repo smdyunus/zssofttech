@@ -232,6 +232,13 @@ export default function Navigation() {
                 About Us
               </Link>
 
+              <Link
+                href="/register"
+                className="px-4 py-2 text-foreground/80 hover:text-primary transition-colors font-medium text-sm rounded-lg hover:bg-secondary/5"
+              >
+                Register Now
+              </Link>
+
               <ContactUsLink className="px-4 py-2 text-foreground/80 hover:text-primary transition-colors font-medium text-sm rounded-lg hover:bg-secondary/5">
                 Contact Us
               </ContactUsLink>
@@ -255,12 +262,20 @@ export default function Navigation() {
                   </button>
                 </div>
               ) : (
-                <Link
-                  href="/login"
-                  className="ml-2 px-5 py-2.5 bg-gradient-primary text-white rounded-xl font-semibold text-sm hover:opacity-95 transition-opacity shadow-lg shadow-primary/25 tracking-wide"
-                >
-                  Login
-                </Link>
+                <div className="ml-2 flex items-center gap-2">
+                  <Link
+                    href="/register"
+                    className="px-4 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground hover:border-secondary/30 hover:bg-secondary/5 transition-colors"
+                  >
+                    Register Now
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="px-5 py-2.5 bg-gradient-primary text-white rounded-xl font-semibold text-sm hover:opacity-95 transition-opacity shadow-lg shadow-primary/25 tracking-wide"
+                  >
+                    Login
+                  </Link>
+                </div>
               )}
             </div>
 
@@ -392,6 +407,13 @@ export default function Navigation() {
                 >
                   About Us
                 </Link>
+                <Link
+                  href="/register"
+                  className="block py-3 px-4 text-foreground hover:text-primary hover:bg-secondary/5 rounded-lg transition-all font-medium"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Register Now
+                </Link>
                 <ContactUsLink
                   className="block py-3 px-4 text-foreground hover:text-primary hover:bg-secondary/5 rounded-lg transition-all font-medium"
                   onClick={() => setIsOpen(false)}
@@ -420,13 +442,22 @@ export default function Navigation() {
                       </button>
                     </>
                   ) : (
-                    <Link
-                      href="/login"
-                      className="block w-full py-3 bg-gradient-primary text-white rounded-xl font-semibold text-center shadow-lg shadow-primary/25"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      Login
-                    </Link>
+                    <>
+                      <Link
+                        href="/register"
+                        className="block w-full py-3 rounded-xl border border-border font-semibold text-center text-foreground hover:border-secondary/30 hover:bg-secondary/5 transition-colors"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Register Now
+                      </Link>
+                      <Link
+                        href="/login"
+                        className="block w-full py-3 bg-gradient-primary text-white rounded-xl font-semibold text-center shadow-lg shadow-primary/25"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Login
+                      </Link>
+                    </>
                   )}
                 </div>
 
