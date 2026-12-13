@@ -378,10 +378,10 @@ export default function ChatEnquiryWidget() {
 
               <div className="p-3 border-t border-gray-100 bg-white space-y-2">
                 {submitError && step === 'done' && (
-                  <p className="text-xs text-red-600 text-center">{submitError}</p>
+                  <p className="form-error text-center">{submitError}</p>
                 )}
                 {fieldError && (
-                  <p className="text-xs text-red-600">{fieldError}</p>
+                  <p className="form-error">{fieldError}</p>
                 )}
 
                 {step === 'invite' && (
@@ -419,13 +419,13 @@ export default function ChatEnquiryWidget() {
                         e.key === 'Enter' && (e.preventDefault(), handleSendName())
                       }
                       placeholder="Your full name"
-                      className="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="form-control w-auto flex-1 min-w-0"
                       autoComplete="name"
                     />
                     <button
                       type="button"
                       onClick={handleSendName}
-                      className="shrink-0 w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center hover:bg-primary-dark transition-colors"
+                      className="btn-form-icon"
                       aria-label="Send"
                     >
                       <Send className="w-4 h-4" />
@@ -465,14 +465,14 @@ export default function ChatEnquiryWidget() {
                         (e.preventDefault(), handleSendPhone())
                       }
                       placeholder="10-digit mobile (starts with 6-9)"
-                      className="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="form-control w-auto flex-1 min-w-0"
                       autoComplete="tel"
                     />
                     <button
                       type="button"
                       onClick={() => void handleSendPhone()}
                       disabled={mailDelivery === 'loading'}
-                      className="shrink-0 w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center hover:bg-primary-dark transition-colors disabled:opacity-50"
+                      className="btn-form-icon"
                       aria-label="Send"
                     >
                       <Send className="w-4 h-4" />

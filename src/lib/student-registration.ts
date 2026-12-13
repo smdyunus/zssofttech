@@ -235,25 +235,43 @@ export function validateStudentRegistration(
   return errors;
 }
 
+export type RegistrationEmailField = { label: string; value: string };
+
+/** Structured fields for registration emails (no duplicate summary/message dump). */
+export function getRegistrationEmailFields(
+  payload: StudentRegistrationPayload
+): RegistrationEmailField[] {
+  return [
+    { label: 'Full Name', value: payload.fullName.trim() },
+    { label: 'Mobile', value: enquiryPhoneDigits(payload.mobile) },
+    { label: 'Email', value: payload.email.trim() },
+    { label: 'College', value: payload.collegeName.trim() },
+    { label: 'Degree', value: payload.degree.trim() },
+    { label: 'Branch / Stream', value: payload.branch.trim() },
+    { label: 'Current Year', value: payload.currentYear || '-' },
+    { label: 'Graduation Year', value: payload.graduationYear.trim() },
+    { label: 'Percentage / CGPA', value: payload.percentageOrCgpa.trim() },
+    { label: 'Skills Known', value: payload.skillsKnown.trim() || '-' },
+    {
+      label: 'Resume',
+      value: payload.resumeFileName?.trim() || 'Not uploaded',
+    },
+  ];
+}
+
+export function getRegistrationEmailSubject(
+  payload: StudentRegistrationPayload
+): string {
+  const name = payload.fullName.trim() || 'Student';
+  return `ZS Soft Tech Student Registration - ${name}`;
+}
+
 export function formatRegistrationMessage(
   payload: StudentRegistrationPayload
 ): string {
-  const lines = [
-    'Student registration enquiry',
-    '',
-    `Full Name: ${payload.fullName.trim()}`,
-    `Mobile: ${enquiryPhoneDigits(payload.mobile)}`,
-    `Email: ${payload.email.trim()}`,
-    `College: ${payload.collegeName.trim()}`,
-    `Degree: ${payload.degree.trim()}`,
-    `Branch / Stream: ${payload.branch.trim()}`,
-    `Current Year: ${payload.currentYear}`,
-    `Graduation Year: ${payload.graduationYear.trim()}`,
-    `Percentage / CGPA: ${payload.percentageOrCgpa.trim()}`,
-    `Skills Known: ${payload.skillsKnown.trim() || '-'}`,
-    `Resume: ${payload.resumeFileName?.trim() || 'Not uploaded'}`,
-  ];
-  return lines.join('\n');
+  return getRegistrationEmailFields(payload)
+    .map((field) => `${field.label}: ${field.value}`)
+    .join('\n');
 }
 
 const RESUME_DOC_EXTS = ['.pdf', '.doc', '.docx'] as const;

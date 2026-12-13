@@ -24,7 +24,7 @@ export const instituteInfo = {
     studentsPlaced: "100+",
     coursesOffered: "18+",
     placementRate: "100%",
-    yearsExperience: "2",
+    yearsExperience: "3",
     batchesCompleted: "30+",
   },
   workingHours: "Mon-Fri: 9:00 AM - 6:00 PM",
@@ -62,7 +62,6 @@ const allNavLinks: NavLinkItem[] = [
   { name: "Internships", href: "/internships" },
   { name: "Blogs", href: "/blog" },
   { name: "About Us", href: "/about" },
-  { name: "Register Now", href: "/register" },
   { name: "Contact Us", href: "/contact" },
 ];
 

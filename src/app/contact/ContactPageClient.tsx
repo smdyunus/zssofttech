@@ -10,7 +10,6 @@ import {
   Clock,
   Send,
   MessageCircle,
-  CheckCircle,
 } from 'lucide-react';
 import { FEATURE_INTERNSHIPS, FEATURE_SHOW_COURSE_FEES } from '@/lib/feature-flags';
 import { instituteInfo } from '@/lib/data/institute';
@@ -31,6 +30,7 @@ import {
   getContactMailDelivery,
   submitContactEnquiry,
 } from '@/lib/contact-enquiry-client-submit';
+import { SuccessCheckmark } from '@/components/SuccessCheckmark';
 
 function courseSlugFromContactSearchParams(
   sp: Pick<URLSearchParams, 'get'>
@@ -69,10 +69,22 @@ export default function ContactPageClient() {
     'loading' | 'smtp' | 'forms'
   >('loading');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const successPanelRef = useRef<HTMLDivElement>(null);
 
   const whatsappHelpHref = `https://wa.me/${instituteInfo.contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
     "Hi ZS Soft Tech! I'd like to enquire about a course."
   )}`;
+  const whatsappAfterSubmitHref = `https://wa.me/${instituteInfo.contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+    "Hi ZS Soft Tech! I just submitted the contact enquiry form."
+  )}`;
+
+  useEffect(() => {
+    if (!submitted) return;
+    successPanelRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  }, [submitted]);
 
   useEffect(() => {
     const selectedCourse = searchParams.get('course');
@@ -328,15 +340,53 @@ export default function ContactPageClient() {
             className="lg:col-span-3"
           >
             {submitted ? (
-              <div className="premium-panel p-12 text-center">
-                <CheckCircle className="w-16 h-16 text-emerald-600 mx-auto mb-6" />
-                <h3 className="text-2xl font-bold text-foreground mb-2 tracking-tight">
+              <div
+                ref={successPanelRef}
+                role="status"
+                aria-live="polite"
+                className="premium-panel relative overflow-hidden p-8 text-center sm:p-12"
+              >
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-primary" />
+                <SuccessCheckmark size="md" />
+                <motion.h3
+                  className="mb-2 text-2xl font-bold tracking-tight text-foreground"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.55, duration: 0.35 }}
+                >
                   Thank You!
-                </h3>
-                <p className="text-muted">
+                </motion.h3>
+                <motion.p
+                  className="mx-auto max-w-md text-muted"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7, duration: 0.35 }}
+                >
                   We&apos;ve received your enquiry. Our team will contact you
-                  within 24 hours.
-                </p>
+                  within 24 hours. For faster help, message us on WhatsApp.
+                </motion.p>
+                <motion.div
+                  className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.85, duration: 0.35 }}
+                >
+                  <a
+                    href={whatsappAfterSubmitHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-premium px-5 py-3 text-sm"
+                  >
+                    WhatsApp us
+                  </a>
+                  <button
+                    type="button"
+                    onClick={resetEnquiryFormForFreshVisit}
+                    className="rounded-xl border border-[var(--color-border)] px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-slate-50"
+                  >
+                    Send another enquiry
+                  </button>
+                </motion.div>
               </div>
             ) : (
               <form
@@ -348,7 +398,7 @@ export default function ContactPageClient() {
                   <div>
                     <label
                       htmlFor="name"
-                      className="block text-sm font-semibold text-foreground mb-2"
+                      className="form-label"
                     >
                       Full Name *
                     </label>
@@ -362,13 +412,11 @@ export default function ContactPageClient() {
                       onChange={handleChange}
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'name-error' : undefined}
-                      className={`w-full px-4 py-3.5 bg-white border rounded-xl text-foreground text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/40 transition-all ${
-                        errors.name ? 'border-red-500' : 'border-border'
-                      }`}
+                      className={`form-control ${errors.name ? 'form-control-error' : ''}`}
                       placeholder="Your full name"
                     />
                     {errors.name && (
-                      <p id="name-error" className="text-xs text-red-500 mt-1">
+                      <p id="name-error" className="form-error">
                         {errors.name}
                       </p>
                     )}
@@ -376,7 +424,7 @@ export default function ContactPageClient() {
                   <div>
                     <label
                       htmlFor="phone"
-                      className="block text-sm font-semibold text-foreground mb-2"
+                      className="form-label"
                     >
                       Phone Number *
                     </label>
@@ -392,13 +440,11 @@ export default function ContactPageClient() {
                       onChange={handleChange}
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? 'phone-error' : undefined}
-                      className={`w-full px-4 py-3.5 bg-white border rounded-xl text-foreground text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/40 transition-all ${
-                        errors.phone ? 'border-red-500' : 'border-border'
-                      }`}
+                      className={`form-control ${errors.phone ? 'form-control-error' : ''}`}
                       placeholder="10 digits, starts with 6-9"
                     />
                     {errors.phone && (
-                      <p id="phone-error" className="text-xs text-red-500 mt-1">
+                      <p id="phone-error" className="form-error">
                         {errors.phone}
                       </p>
                     )}
@@ -408,7 +454,7 @@ export default function ContactPageClient() {
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-sm font-semibold text-foreground mb-2"
+                    className="form-label"
                   >
                     Email Address *
                   </label>
@@ -422,13 +468,11 @@ export default function ContactPageClient() {
                     onChange={handleChange}
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'email-error' : undefined}
-                    className={`w-full px-4 py-3.5 bg-white border rounded-xl text-foreground text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/40 transition-all ${
-                      errors.email ? 'border-red-500' : 'border-border'
-                    }`}
+                    className={`form-control ${errors.email ? 'form-control-error' : ''}`}
                     placeholder="your@email.com"
                   />
                   {errors.email && (
-                    <p id="email-error" className="text-xs text-red-500 mt-1">
+                    <p id="email-error" className="form-error">
                       {errors.email}
                     </p>
                   )}
@@ -437,7 +481,7 @@ export default function ContactPageClient() {
                 <div>
                   <label
                     htmlFor="course"
-                    className="block text-sm font-semibold text-foreground mb-2"
+                    className="form-label"
                   >
                     Interested Course *
                   </label>
@@ -448,9 +492,7 @@ export default function ContactPageClient() {
                     onChange={handleChange}
                     aria-invalid={Boolean(errors.course)}
                     aria-describedby={errors.course ? 'course-error' : undefined}
-                    className={`w-full px-4 py-3.5 bg-white border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/40 transition-all ${
-                      errors.course ? 'border-red-500' : 'border-border'
-                    } ${!formState.course ? 'text-muted' : ''}`}
+                    className={`form-control ${errors.course ? 'form-control-error' : ''} ${!formState.course ? 'text-muted' : ''}`}
                   >
                     <option value="">Select a course</option>
                     {courseOptions.map((opt) => (
@@ -460,7 +502,7 @@ export default function ContactPageClient() {
                     ))}
                   </select>
                   {errors.course && (
-                    <p id="course-error" className="text-xs text-red-500 mt-1">
+                    <p id="course-error" className="form-error">
                       {errors.course}
                     </p>
                   )}
@@ -469,7 +511,7 @@ export default function ContactPageClient() {
                 <div>
                   <label
                     htmlFor="message"
-                    className="block text-sm font-semibold text-foreground mb-2"
+                    className="form-label"
                   >
                     Message *
                   </label>
@@ -486,15 +528,13 @@ export default function ContactPageClient() {
                         ? 'message-error'
                         : 'message-char-hint'
                     }
-                    className={`w-full px-4 py-3.5 bg-white border rounded-xl text-foreground text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/40 transition-all resize-none ${
-                      errors.message ? 'border-red-500' : 'border-border'
-                    }`}
+                    className={`form-control resize-none ${errors.message ? 'form-control-error' : ''}`}
                     placeholder="Your questions or requirements (required)"
                     required
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                     {errors.message ? (
-                      <p id="message-error" className="text-xs text-red-500">
+                      <p id="message-error" className="form-error">
                         {errors.message}
                       </p>
                     ) : (

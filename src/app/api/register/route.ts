@@ -1,16 +1,11 @@
 import { NextResponse } from 'next/server';
 import {
-  enquiryPhoneDigits,
-  STUDENT_REGISTRATION_SLUG,
-} from '@/lib/contact-enquiry-validation';
-import {
   isSmtpConfigured,
-  sendContactEnquiryEmail,
-  sendContactViaFormSubmit,
+  sendStudentRegistrationEmail,
+  sendStudentRegistrationViaFormSubmit,
   type ContactMailAttachment,
 } from '@/lib/contact-mail';
 import {
-  formatRegistrationMessage,
   isAllowedResumeMeta,
   validateStudentRegistration,
   type CurrentYearOption,
@@ -128,24 +123,26 @@ export async function POST(request: Request) {
     );
   }
 
-  const enquiry = {
-    name: payload.fullName.trim(),
-    phone: enquiryPhoneDigits(payload.mobile),
+  const registration: StudentRegistrationPayload = {
+    ...payload,
+    fullName: payload.fullName.trim(),
     email: payload.email.trim(),
-    courseSlug: STUDENT_REGISTRATION_SLUG,
-    message: formatRegistrationMessage({
-      ...payload,
-      resumeFileName: attachment?.filename ?? payload.resumeFileName,
-    }),
+    collegeName: payload.collegeName.trim(),
+    degree: payload.degree.trim(),
+    branch: payload.branch.trim(),
+    graduationYear: payload.graduationYear.trim(),
+    percentageOrCgpa: payload.percentageOrCgpa.trim(),
+    skillsKnown: payload.skillsKnown.trim(),
+    resumeFileName: attachment?.filename ?? payload.resumeFileName,
   };
   const mailOptions = attachment ? { attachments: [attachment] } : undefined;
 
   try {
     if (isSmtpConfigured()) {
-      await sendContactEnquiryEmail(enquiry, mailOptions);
+      await sendStudentRegistrationEmail(registration, mailOptions);
       return NextResponse.json({ ok: true, via: 'smtp' });
     }
-    await sendContactViaFormSubmit(enquiry, mailOptions);
+    await sendStudentRegistrationViaFormSubmit(registration, mailOptions);
     return NextResponse.json({ ok: true, via: 'forms' });
   } catch (err) {
     const message =

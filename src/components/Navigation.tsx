@@ -232,13 +232,6 @@ export default function Navigation() {
                 About Us
               </Link>
 
-              <Link
-                href="/register"
-                className="px-4 py-2 text-foreground/80 hover:text-primary transition-colors font-medium text-sm rounded-lg hover:bg-secondary/5"
-              >
-                Register Now
-              </Link>
-
               <ContactUsLink className="px-4 py-2 text-foreground/80 hover:text-primary transition-colors font-medium text-sm rounded-lg hover:bg-secondary/5">
                 Contact Us
               </ContactUsLink>
@@ -406,13 +399,6 @@ export default function Navigation() {
                   onClick={() => setIsOpen(false)}
                 >
                   About Us
-                </Link>
-                <Link
-                  href="/register"
-                  className="block py-3 px-4 text-foreground hover:text-primary hover:bg-secondary/5 rounded-lg transition-all font-medium"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Register Now
                 </Link>
                 <ContactUsLink
                   className="block py-3 px-4 text-foreground hover:text-primary hover:bg-secondary/5 rounded-lg transition-all font-medium"

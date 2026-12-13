@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
-  CheckCircle2,
   ClipboardList,
   GraduationCap,
   Loader2,
   Upload,
   UserPlus,
 } from 'lucide-react';
+import { SuccessCheckmark } from '@/components/SuccessCheckmark';
 import { instituteInfo } from '@/lib/data/institute';
 import {
   CURRENT_YEAR_OPTIONS,
@@ -55,9 +55,7 @@ const FIELD_ORDER: RegistrationFieldKey[] = [
 ];
 
 const fieldClass = (hasError: boolean) =>
-  `w-full rounded-xl border bg-slate-50/80 px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-orange-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 ${
-    hasError ? 'border-red-400' : 'border-slate-200'
-  }`;
+  `form-control ${hasError ? 'form-control-error' : ''}`;
 
 export default function RegisterPageClient() {
   const [form, setForm] = useState<StudentRegistrationPayload>(initialForm);
@@ -288,9 +286,7 @@ export default function RegisterPageClient() {
                 aria-live="polite"
                 className="mx-auto max-w-xl rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center sm:p-8"
               >
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
+                <SuccessCheckmark size="md" />
                 <h2 className="text-xl font-semibold text-slate-900">
                   Registration received
                 </h2>
@@ -324,7 +320,7 @@ export default function RegisterPageClient() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="fullName"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Full Name <span className="text-red-500">*</span>
                       </label>
@@ -348,7 +344,7 @@ export default function RegisterPageClient() {
                         }
                       />
                       {showError('fullName') && (
-                        <p id="fullName-error" className="mt-1 text-xs text-red-500">
+                        <p id="fullName-error" className="form-error">
                           {errors.fullName}
                         </p>
                       )}
@@ -357,7 +353,7 @@ export default function RegisterPageClient() {
                     <div>
                       <label
                         htmlFor="mobile"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Mobile Number <span className="text-red-500">*</span>
                       </label>
@@ -383,11 +379,11 @@ export default function RegisterPageClient() {
                           showError('mobile') ? 'mobile-error' : 'mobile-help'
                         }
                       />
-                      <p id="mobile-help" className="mt-1.5 text-xs text-slate-500">
+                      <p id="mobile-help" className="form-help">
                         Indian mobile number, 10 digits starting with 6-9.
                       </p>
                       {showError('mobile') && (
-                        <p id="mobile-error" className="mt-1 text-xs text-red-500">
+                        <p id="mobile-error" className="form-error">
                           {errors.mobile}
                         </p>
                       )}
@@ -396,7 +392,7 @@ export default function RegisterPageClient() {
                     <div>
                       <label
                         htmlFor="email"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Email Address <span className="text-red-500">*</span>
                       </label>
@@ -420,7 +416,7 @@ export default function RegisterPageClient() {
                         }
                       />
                       {showError('email') && (
-                        <p id="email-error" className="mt-1 text-xs text-red-500">
+                        <p id="email-error" className="form-error">
                           {errors.email}
                         </p>
                       )}
@@ -439,7 +435,7 @@ export default function RegisterPageClient() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="collegeName"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         College Name <span className="text-red-500">*</span>
                       </label>
@@ -468,7 +464,7 @@ export default function RegisterPageClient() {
                       {showError('collegeName') && (
                         <p
                           id="collegeName-error"
-                          className="mt-1 text-xs text-red-500"
+                          className="form-error"
                         >
                           {errors.collegeName}
                         </p>
@@ -478,7 +474,7 @@ export default function RegisterPageClient() {
                     <div>
                       <label
                         htmlFor="degree"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Degree <span className="text-red-500">*</span>
                       </label>
@@ -500,11 +496,11 @@ export default function RegisterPageClient() {
                           showError('degree') ? 'degree-error' : 'degree-help'
                         }
                       />
-                      <p id="degree-help" className="mt-1.5 text-xs text-slate-500">
+                      <p id="degree-help" className="form-help">
                         Enter your programme name, such as B.Tech or Degree.
                       </p>
                       {showError('degree') && (
-                        <p id="degree-error" className="mt-1 text-xs text-red-500">
+                        <p id="degree-error" className="form-error">
                           {errors.degree}
                         </p>
                       )}
@@ -513,7 +509,7 @@ export default function RegisterPageClient() {
                     <div>
                       <label
                         htmlFor="branch"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Branch / Stream <span className="text-red-500">*</span>
                       </label>
@@ -535,11 +531,11 @@ export default function RegisterPageClient() {
                           showError('branch') ? 'branch-error' : 'branch-help'
                         }
                       />
-                      <p id="branch-help" className="mt-1.5 text-xs text-slate-500">
+                      <p id="branch-help" className="form-help">
                         Enter your branch or stream as shown on your college records.
                       </p>
                       {showError('branch') && (
-                        <p id="branch-error" className="mt-1 text-xs text-red-500">
+                        <p id="branch-error" className="form-error">
                           {errors.branch}
                         </p>
                       )}
@@ -548,7 +544,7 @@ export default function RegisterPageClient() {
                     <div>
                       <label
                         htmlFor="currentYear"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Current Year <span className="text-red-500">*</span>
                       </label>
@@ -584,7 +580,7 @@ export default function RegisterPageClient() {
                       {showError('currentYear') && (
                         <p
                           id="currentYear-error"
-                          className="mt-1 text-xs text-red-500"
+                          className="form-error"
                         >
                           {errors.currentYear}
                         </p>
@@ -594,7 +590,7 @@ export default function RegisterPageClient() {
                     <div>
                       <label
                         htmlFor="graduationYear"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Graduation Year <span className="text-red-500">*</span>
                       </label>
@@ -626,14 +622,14 @@ export default function RegisterPageClient() {
                       />
                       <p
                         id="graduationYear-help"
-                        className="mt-1.5 text-xs text-slate-500"
+                        className="form-help"
                       >
                         Enter your graduation year as 4 digits (any year).
                       </p>
                       {showError('graduationYear') && (
                         <p
                           id="graduationYear-error"
-                          className="mt-1 text-xs text-red-500"
+                          className="form-error"
                         >
                           {errors.graduationYear}
                         </p>
@@ -643,7 +639,7 @@ export default function RegisterPageClient() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="percentageOrCgpa"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Percentage / CGPA <span className="text-red-500">*</span>
                       </label>
@@ -671,14 +667,14 @@ export default function RegisterPageClient() {
                       />
                       <p
                         id="percentageOrCgpa-help"
-                        className="mt-1.5 text-xs text-slate-500"
+                        className="form-help"
                       >
                         Enter percentage (0-100) or CGPA (0-10). Decimals are allowed (e.g. 8.25, 78.5%).
                       </p>
                       {showError('percentageOrCgpa') && (
                         <p
                           id="percentageOrCgpa-error"
-                          className="mt-1 text-xs text-red-500"
+                          className="form-error"
                         >
                           {errors.percentageOrCgpa}
                         </p>
@@ -698,7 +694,7 @@ export default function RegisterPageClient() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="skillsKnown"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Skills Known
                       </label>
@@ -726,7 +722,7 @@ export default function RegisterPageClient() {
                       />
                       <p
                         id="skillsKnown-help"
-                        className="mt-1.5 text-xs text-slate-500"
+                        className="form-help"
                       >
                         Optional. List key skills separated by commas (
                         {form.skillsKnown.trim().length}/{FIELD_LIMITS.skillsKnown}
@@ -735,7 +731,7 @@ export default function RegisterPageClient() {
                       {showError('skillsKnown') && (
                         <p
                           id="skillsKnown-error"
-                          className="mt-1 text-xs text-red-500"
+                          className="form-error"
                         >
                           {errors.skillsKnown}
                         </p>
@@ -745,7 +741,7 @@ export default function RegisterPageClient() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="resume"
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="form-label"
                       >
                         Resume Upload
                       </label>
@@ -762,18 +758,18 @@ export default function RegisterPageClient() {
                           handleResumeChange(e.target.files?.[0] ?? null)
                         }
                         onBlur={() => handleBlur('resume')}
-                        className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
+                        className="form-file"
                         aria-invalid={showError('resume')}
                         aria-describedby={
                           showError('resume') ? 'resume-error' : 'resume-help'
                         }
                       />
-                      <p id="resume-help" className="mt-1.5 text-xs text-slate-500">
+                      <p id="resume-help" className="form-help">
                         Optional. PDF, Word (.doc, .docx), or any image, up to 5 MB.
                         {resumeFile ? ` Selected: ${resumeFile.name}` : ''}
                       </p>
                       {showError('resume') && (
-                        <p id="resume-error" className="mt-1 text-xs text-red-500">
+                        <p id="resume-error" className="form-error">
                           {errors.resume}
                         </p>
                       )}
@@ -799,7 +795,7 @@ export default function RegisterPageClient() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="btn-premium disabled:opacity-70"
+                    className="btn-premium"
                   >
                     {submitting ? (
                       <>

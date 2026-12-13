@@ -117,6 +117,114 @@
     opacity: 0.96;
   }
 
+  .btn-premium:disabled {
+    opacity: 0.65;
+    pointer-events: none;
+    transform: none;
+  }
+
+  /* Shared form controls (Contact / Login / Register / Chat) */
+  .form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .form-control::placeholder {
+    color: var(--color-muted);
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--color-secondary) 45%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-secondary) 22%, transparent);
+    background: #ffffff;
+  }
+
+  .form-control-error {
+    border-color: #ef4444 !important;
+  }
+
+  .form-control-error:focus {
+    box-shadow: 0 0 0 3px rgb(239 68 68 / 0.2);
+  }
+
+  .form-help {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .form-error {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #ef4444;
+  }
+
+  .form-file {
+    display: block;
+    width: 100%;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .form-file::file-selector-button {
+    margin-right: 1rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--color-secondary) 8%, white);
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+    cursor: pointer;
+  }
+
+  .form-file:hover::file-selector-button {
+    background: color-mix(in srgb, var(--color-secondary) 14%, white);
+  }
+
+  .btn-form-icon {
+    display: inline-flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(232, 93, 4, 0.25);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .btn-form-icon:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+  }
+
+  .btn-form-icon:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    transform: none;
+  }
+
   .section-label {
     display: inline-flex;
     align-items: center;

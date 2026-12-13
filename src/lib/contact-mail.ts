@@ -3,6 +3,12 @@ import {
   getContactEnquirySubjectPrefix,
 } from '@/lib/contact-defaults';
 import { enquiryCourseTitleFromSlug } from '@/lib/contact-enquiry-validation';
+import {
+  formatRegistrationMessage,
+  getRegistrationEmailFields,
+  getRegistrationEmailSubject,
+  type StudentRegistrationPayload,
+} from '@/lib/student-registration';
 
 /**
  * Who receives enquiry emails (SMTP `to:`).
@@ -276,6 +282,176 @@ export async function sendContactViaFormSubmit(
     parsed = JSON.parse(raw) as { success?: string; message?: string };
   } catch {
     /* FormSubmit may return plain text */
+  }
+
+  if (!res.ok) {
+    throw new Error(
+      parsed.message || `FormSubmit request failed (${res.status})`
+    );
+  }
+  if (parsed.success === 'false') {
+    throw new Error(parsed.message || 'FormSubmit rejected the submission');
+  }
+}
+
+function buildSmtpTransportConfig() {
+  const user = smtpUserFromEnv();
+  const pass = smtpPasswordFromEnv();
+  if (!user || !pass || isPlaceholderSmtpPassword(pass)) {
+    throw new Error(
+      'Email is not configured (missing CONTACT_SMTP_USER / CONTACT_SMTP_PASS).'
+    );
+  }
+
+  const host = process.env.CONTACT_SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const portRaw = process.env.CONTACT_SMTP_PORT?.trim();
+  const portNum = portRaw ? Number(portRaw) : NaN;
+  const port =
+    Number.isFinite(portNum) && portNum > 0 && portNum <= 65535
+      ? portNum
+      : 465;
+  const secure =
+    process.env.CONTACT_SMTP_SECURE === 'true'
+      ? true
+      : process.env.CONTACT_SMTP_SECURE === 'false'
+        ? false
+        : port === 465;
+
+  const from =
+    stripSurroundingQuotes(process.env.CONTACT_FROM) ||
+    `ZS Soft Tech Website <${user}>`;
+
+  return { user, pass, host, port, secure, from };
+}
+
+/** Dedicated student-registration email: one clean field table, no duplicate message dump. */
+export async function sendStudentRegistrationEmail(
+  payload: StudentRegistrationPayload,
+  options?: ContactMailOptions
+): Promise<void> {
+  const { user, pass, host, port, secure, from } = buildSmtpTransportConfig();
+  const fields = getRegistrationEmailFields(payload);
+  const subject = getRegistrationEmailSubject(payload);
+  const attachments = options?.attachments ?? [];
+  const resumeNote =
+    attachments.length > 0
+      ? attachments.map((a) => a.filename).join(', ')
+      : payload.resumeFileName?.trim() || 'Not uploaded';
+
+  const text = [
+    'ZS Soft Tech - Student Registration',
+    '',
+    ...fields.map((field) => `${field.label}: ${field.value}`),
+    attachments.length > 0 ? `Attached file: ${resumeNote}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const rowsHtml = fields
+    .map(
+      (field) =>
+        `<tr>
+          <td style="padding:8px 12px;border-bottom:1px solid #eef2f7;color:#64748b;width:160px;vertical-align:top">${escapeHtml(field.label)}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #eef2f7;color:#0f172a;font-weight:600">${escapeHtml(field.value)}</td>
+        </tr>`
+    )
+    .join('');
+
+  const html = `
+<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">
+    <div style="padding:20px 24px;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff">
+      <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#fdba74">Student Registration</p>
+      <h2 style="margin:0;font-size:22px;line-height:1.3">${escapeHtml(payload.fullName.trim())}</h2>
+      <p style="margin:8px 0 0;font-size:14px;color:#cbd5e1">${escapeHtml(payload.email.trim())} · ${escapeHtml(enquiryPhoneDigitsSafe(payload.mobile))}</p>
+    </div>
+    <div style="padding:8px 12px 20px">
+      <table style="width:100%;border-collapse:collapse;font-size:14px">${rowsHtml}</table>
+      ${
+        attachments.length > 0
+          ? `<p style="margin:16px 12px 0;font-size:13px;color:#64748b">Resume attached: <strong style="color:#0f172a">${escapeHtml(resumeNote)}</strong></p>`
+          : `<p style="margin:16px 12px 0;font-size:13px;color:#64748b">Resume: Not uploaded</p>`
+      }
+    </div>
+  </div>
+</body></html>`;
+
+  const { default: nodemailer } = await import('nodemailer');
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user, pass },
+  });
+
+  await transporter.sendMail({
+    from,
+    to: getContactRecipientEmails(user).join(', '),
+    replyTo: payload.email.trim() || undefined,
+    subject,
+    text,
+    html,
+    attachments: attachments.map((a) => ({
+      filename: a.filename,
+      content: a.content,
+      contentType: a.contentType,
+    })),
+  });
+}
+
+function enquiryPhoneDigitsSafe(mobile: string): string {
+  return mobile.replace(/\D/g, '');
+}
+
+/** FormSubmit path for registration: send labeled fields (not a nested message dump). */
+export async function sendStudentRegistrationViaFormSubmit(
+  payload: StudentRegistrationPayload,
+  options?: ContactMailOptions
+): Promise<void> {
+  const inbox = getFormSubmitInbox();
+  const url = `https://formsubmit.co/ajax/${encodeURIComponent(inbox)}`;
+  const subject = getRegistrationEmailSubject(payload);
+  const fields = getRegistrationEmailFields(payload);
+  const attachments = options?.attachments ?? [];
+  const em = payload.email.trim();
+
+  const form = new FormData();
+  form.append('_subject', subject);
+  form.append('_captcha', 'false');
+  form.append('_template', 'table');
+  if (em) {
+    form.append('_replyto', em);
+    form.append('_cc', em);
+  }
+  for (const field of fields) {
+    form.append(field.label, field.value);
+  }
+  // Keep a compact plain fallback for clients that only show "message"
+  form.append('Summary', formatRegistrationMessage(payload));
+
+  for (const attachment of attachments) {
+    const bytes = new Uint8Array(attachment.content);
+    form.append(
+      'attachment',
+      new Blob([bytes], {
+        type: attachment.contentType || 'application/octet-stream',
+      }),
+      attachment.filename
+    );
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+    body: form,
+  });
+
+  const raw = await res.text();
+  let parsed: { success?: string; message?: string } = {};
+  try {
+    parsed = JSON.parse(raw) as { success?: string; message?: string };
+  } catch {
+    /* ignore */
   }
 
   if (!res.ok) {

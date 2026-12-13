@@ -232,7 +232,7 @@ export default function LoginPageClient() {
                 <div>
                   <label
                     htmlFor="userId"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                    className="form-label"
                   >
                     User ID / Email
                   </label>
@@ -251,14 +251,14 @@ export default function LoginPageClient() {
                       aria-describedby={
                         errors.userId ? 'userId-error' : undefined
                       }
-                      className={`w-full rounded-xl border bg-slate-50/80 py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-orange-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 ${
-                        errors.userId ? 'border-red-400' : 'border-slate-200'
+                      className={`form-control pl-10 pr-4 ${
+                        errors.userId ? 'form-control-error' : ''
                       }`}
                       placeholder="Enter your student user ID or email"
                     />
                   </div>
                   {errors.userId && (
-                    <p id="userId-error" className="mt-1 text-xs text-red-500">
+                    <p id="userId-error" className="form-error">
                       {errors.userId}
                     </p>
                   )}
@@ -267,7 +267,7 @@ export default function LoginPageClient() {
                 <div>
                   <label
                     htmlFor="password"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
+                    className="form-label"
                   >
                     Password
                   </label>
@@ -286,8 +286,8 @@ export default function LoginPageClient() {
                       aria-describedby={
                         errors.password ? 'password-error' : undefined
                       }
-                      className={`w-full rounded-xl border bg-slate-50/80 py-3 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-orange-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 ${
-                        errors.password ? 'border-red-400' : 'border-slate-200'
+                      className={`form-control pl-10 pr-11 ${
+                        errors.password ? 'form-control-error' : ''
                       }`}
                       placeholder="Enter your password"
                     />
@@ -309,7 +309,7 @@ export default function LoginPageClient() {
                   {errors.password && (
                     <p
                       id="password-error"
-                      className="mt-1 text-xs text-red-500"
+                      className="form-error"
                     >
                       {errors.password}
                     </p>
@@ -319,7 +319,7 @@ export default function LoginPageClient() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-premium mt-1 w-full disabled:opacity-70"
+                  className="btn-premium mt-1 w-full"
                 >
                   {submitting ? (
                     <>
