@@ -1,6 +1,8 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { instituteInfo } from '@/lib/data/institute';
+import { hideFloatingWidgetsOnMobile } from '@/lib/floating-widgets';
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -17,6 +19,8 @@ function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 export default function FloatingWhatsApp() {
+  const pathname = usePathname();
+  const hideOnMobile = hideFloatingWidgetsOnMobile(pathname);
   const href = `https://wa.me/${instituteInfo.contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
     "Hi ZS Soft Tech! I'm interested in your courses."
   )}`;
@@ -27,7 +31,9 @@ export default function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contact us on WhatsApp"
-      className="group fixed bottom-6 left-6 z-[60] flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 rounded-full"
+      className={`group fixed bottom-6 left-6 z-[60] items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 rounded-full ${
+        hideOnMobile ? 'hidden md:flex' : 'flex'
+      }`}
     >
       <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-emerald-600/35 transition-transform group-hover:scale-105 group-hover:bg-[#20bd5b]">
         <WhatsAppIcon className="h-7 w-7" />

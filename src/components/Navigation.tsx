@@ -258,7 +258,7 @@ export default function Navigation() {
                 <div className="ml-2 flex items-center gap-2">
                   <Link
                     href="/register"
-                    className="px-4 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground hover:border-secondary/30 hover:bg-secondary/5 transition-colors"
+                    className="btn-register px-4 py-2.5 text-sm"
                   >
                     Register Now
                   </Link>
@@ -431,7 +431,7 @@ export default function Navigation() {
                     <>
                       <Link
                         href="/register"
-                        className="block w-full py-3 rounded-xl border border-border font-semibold text-center text-foreground hover:border-secondary/30 hover:bg-secondary/5 transition-colors"
+                        className="btn-register w-full py-3 text-center"
                         onClick={() => setIsOpen(false)}
                       >
                         Register Now

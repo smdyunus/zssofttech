@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { X, RotateCcw, Send, Loader2, Check } from 'lucide-react';
 import { courses } from '@/lib/data/courses';
 import { FEATURE_INTERNSHIPS } from '@/lib/feature-flags';
@@ -19,6 +20,7 @@ import {
   getContactMailDelivery,
   submitContactEnquiry,
 } from '@/lib/contact-enquiry-client-submit';
+import { hideFloatingWidgetsOnMobile } from '@/lib/floating-widgets';
 /** Fills required API `message` when the chat flow does not ask for free text. */
 const CHAT_ENQUIRY_DEFAULT_MESSAGE = 'Enquiry submitted via website chat.';
 
@@ -86,6 +88,8 @@ function BotAvatar() {
 }
 
 export default function ChatEnquiryWidget() {
+  const pathname = usePathname();
+  const hideOnMobile = hideFloatingWidgetsOnMobile(pathname);
   const [panelOpen, setPanelOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
   const [step, setStep] = useState<Step>('invite');
@@ -310,7 +314,11 @@ export default function ChatEnquiryWidget() {
   const timeLabel = 'Just now';
 
   return (
-    <div className="fixed bottom-6 right-6 z-[60] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-3">
+    <div
+      className={`fixed bottom-6 right-6 z-[60] max-w-[calc(100vw-1.5rem)] flex-col items-end gap-3 ${
+        hideOnMobile ? 'hidden md:flex' : 'flex'
+      }`}
+    >
       <div className="flex flex-col items-end gap-3">
         <AnimatePresence>
           {panelOpen && (
